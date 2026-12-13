@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ভয়েস রেকর্ডার</title>
-<meta name="description" content="ব্রাউজারেই ভয়েস রেকর্ড করুন, শুনুন আর MP3, WAV বা WebM হিসেবে ডাউনলোড করুন। কিছুই আপলোড হয় না।">
+<meta name="description" content="ব্রাউজারেই ভয়েস রেকর্ড করুন, নয়েজ দূর করে স্টুডিও মানের ভয়েসওভার বানান, কণ্ঠ বদলান (মোটা, মেয়ে, ছেলে, বাচ্চা) আর MP3 বা WAV ডাউনলোড করুন। কিছুই আপলোড হয় না।">
 <meta name="theme-color" content="#ef4444">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect width='24' height='24' rx='6' fill='%23ef4444'/><rect x='9' y='5' width='6' height='10' rx='3' fill='white'/><path d='M7 11a5 5 0 0 0 10 0M12 16v3' stroke='white' stroke-width='2' fill='none' stroke-linecap='round'/></svg>">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,8 +14,8 @@
 @media(prefers-color-scheme:dark){:root{--bg:#0b0b0c;--card:#141416;--fg:#f4f4f5;--muted:#9ca3af;--line:#26262a;--soft:#1c1c1f}}
 *{box-sizing:border-box;margin:0;min-width:0}
 body{font:15px/1.5 "Hind Siliguri",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--fg);display:flex;justify-content:center;padding:32px 16px 96px;overflow-x:clip}
-main{width:100%;max-width:520px}
-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+main{width:100%;max-width:520px;display:grid;gap:10px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:2px}
 h1{font-size:18px;font-weight:600;display:flex;align-items:center;gap:8px}
 h1 i{width:26px;height:26px;border-radius:7px;background:var(--accent);display:grid;place-items:center;color:#fff}
 #state{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:6px}
@@ -36,7 +36,7 @@ button:disabled{opacity:.3;cursor:default}
 #rec span{width:32px;height:32px;border-radius:50%;background:var(--accent);transition:.2s}
 #rec.on span{width:26px;height:26px;border-radius:7px}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-svg{display:block}
+svg{display:block;flex:none}
 details{margin-top:10px;border-top:1px solid var(--line);padding-top:10px}
 summary{cursor:pointer;color:var(--muted);font-size:14px;width:max-content;padding:2px 0}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px;border:0;padding:0}
@@ -46,24 +46,46 @@ select,.name{font-size:16px;background:var(--soft);border:1px solid var(--line);
 .tg label{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--fg);min-height:32px;cursor:pointer}
 .tg input{width:18px;height:18px;accent-color:var(--accent)}
 fieldset:disabled{opacity:.5}
-h2{font-size:14px;font-weight:600;color:var(--muted);margin:22px 2px 8px;display:flex;justify-content:space-between}
+.sh{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.sh b{font-weight:600;font-size:15px}
+.sh span{font-size:13px;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip,.pill{min-height:40px;padding:6px 14px;border-radius:999px;background:var(--soft);border:1px solid var(--line);font-size:14px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:var(--fg);position:relative}
+.chip[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.pill{color:var(--muted)}
+.pill:has(input:checked){background:color-mix(in srgb,var(--accent) 12%,var(--card));border-color:var(--accent);color:var(--fg)}
+.pill:has(input:checked)::before{content:"✓";color:var(--accent);font-weight:700}
+.pill input{position:absolute;opacity:0;pointer-events:none}
+.pill:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+.sl{display:grid;gap:12px;margin-top:10px}
+.sl label{grid-template-columns:1fr auto;align-items:center;font-size:14px;color:var(--fg)}
+.sl output{color:var(--muted);font-variant-numeric:tabular-nums}
+.sl input{grid-column:1/-1;width:100%;accent-color:var(--accent);height:28px}
+h2{font-size:14px;font-weight:600;color:var(--muted);margin:12px 2px 0;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.imp{font-size:13px;color:var(--accent);cursor:pointer;display:inline-flex;align-items:center;gap:4px;min-height:36px}
+.imp input{display:none}
 ul{list-style:none;padding:0;display:grid;gap:8px}
 li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}
-.top,.bot{display:flex;align-items:center;gap:8px}
-.top{margin-bottom:8px}
+.top,.bot,.mid{display:flex;align-items:center;gap:8px}
+.top,.mid{margin-bottom:8px}
 .name{flex:1;padding:4px 8px;background:transparent;border-color:transparent;font-weight:500}
 .name:hover,.name:focus{border-color:var(--line);background:var(--soft)}
-.sub{font-size:13px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.sub,.pct{font-size:13px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.seg{display:inline-flex;background:var(--soft);border-radius:9px;padding:3px;gap:3px}
+.seg button{padding:4px 12px;border-radius:7px;font-size:13px;min-height:32px;color:var(--muted)}
+.seg button.on{background:var(--card);color:var(--fg);font-weight:600;box-shadow:0 1px 2px rgb(0 0 0/.12)}
+.bar{flex:1;height:6px;border-radius:3px;background:var(--soft);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);transition:width .2s}
 audio{flex:1;height:40px;width:100%}
-.ib{height:40px;min-width:40px;padding:0 10px;border-radius:9px;background:var(--soft);display:flex;align-items:center;justify-content:center;gap:5px;font-size:13px;font-weight:600}
+.ib{height:40px;min-width:40px;padding:0 10px;border-radius:9px;background:var(--soft);display:flex;align-items:center;justify-content:center;gap:5px;font-size:13px;font-weight:600;white-space:nowrap}
 .dl{background:var(--accent);color:#fff}
 .empty{text-align:center;color:var(--muted);font-size:14px;padding:22px 10px;border-style:dashed}
 kbd{font:12px ui-monospace,monospace;border:1px solid var(--line);border-radius:5px;padding:1px 5px;background:var(--soft)}
-.foot{color:var(--muted);font-size:13px;text-align:center;margin-top:18px}
+.foot{color:var(--muted);font-size:13px;text-align:center;margin-top:8px}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--fg);color:var(--bg);border-radius:10px;padding:10px 14px;font-size:14px;display:flex;gap:14px;align-items:center;max-width:calc(100% - 32px);box-shadow:0 8px 24px rgb(0 0 0/.2)}
 #toast[hidden]{display:none}
 #toast button{color:var(--accent);font-weight:600}
-@media(max-width:420px){.bot{flex-wrap:wrap}audio{flex-basis:100%}.ib{flex:1}}
+@media(max-width:440px){.bot{flex-wrap:wrap}audio{flex-basis:100%}.ib{flex:1}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -96,20 +118,337 @@ kbd{font:12px ui-monospace,monospace;border:1px solid var(--line);border-radius:
         <label>মাইক্রোফোন <select id="mic"><option value="">ডিফল্ট মাইক্রোফোন</option></select></label>
         <label>চ্যানেল <select id="ch"><option value="1">মোনো</option><option value="2">স্টেরিও</option></select></label>
         <div class="tg">
-          <label><input type="checkbox" id="ns">নয়েজ কমানো</label>
+          <label><input type="checkbox" id="ns">ব্রাউজারের নয়েজ কমানো</label>
           <label><input type="checkbox" id="ec">ইকো কমানো</label>
-          <label><input type="checkbox" id="agc">অটো ভলিউম</label>
+          <label><input type="checkbox" id="agc">ব্রাউজারের অটো ভলিউম</label>
         </div>
       </fieldset>
     </details>
   </section>
 
-  <h2>রেকর্ডিং <span id="count"></span></h2>
+  <section class="card" aria-label="স্টুডিও ভয়েস">
+    <div class="sh"><b>স্টুডিও ভয়েস</b><span>রেকর্ড থামালেই প্রয়োগ হয়</span></div>
+    <div class="chips" id="voices" role="group" aria-label="কণ্ঠ"></div>
+    <div class="chips">
+      <label class="pill" title="ফ্যান, হিস, ঘরের শব্দ দূর করে"><input type="checkbox" id="nr">নয়েজ দূর</label>
+      <label class="pill" title="গুমোট ভাব কমিয়ে কণ্ঠ স্পষ্ট করে, স/শ-এর তীক্ষ্ণতা কমায়"><input type="checkbox" id="clear">ভয়েস ক্লিয়ার</label>
+      <label class="pill" title="জোরে-আস্তে ওঠানামা নিজে থেকে সমান করে"><input type="checkbox" id="level">অটো লেভেল</label>
+      <label class="pill" title="প্রফেশনাল ভলিউম (−16 LUFS), ক্লিপিং ছাড়া"><input type="checkbox" id="pro">প্রো লাউডনেস</label>
+      <label class="pill" title="শুরু আর শেষের ফাঁকা অংশ কেটে দেয়"><input type="checkbox" id="trim">নীরবতা কাটা</label>
+    </div>
+    <details>
+      <summary>সূক্ষ্ম নিয়ন্ত্রণ</summary>
+      <div class="sl">
+        <label for="pitch">পিচ (সেমিটোন) <output id="pitchO"></output><input type="range" id="pitch" min="-12" max="12" step="1"></label>
+        <label for="formant">কণ্ঠের গঠন (ফরম্যান্ট) <output id="formantO"></output><input type="range" id="formant" min="-30" max="40" step="1"></label>
+        <label for="bass">বেস (dB) <output id="bassO"></output><input type="range" id="bass" min="-6" max="6" step="0.5"></label>
+        <label for="nrAmt">নয়েজ দূরের মাত্রা <output id="nrAmtO"></output><input type="range" id="nrAmt" min="10" max="100" step="5"></label>
+      </div>
+    </details>
+  </section>
+
+  <h2><span>রেকর্ডিং <span id="count"></span></span><label class="imp">ফাইল আনুন<input type="file" id="file" accept="audio/*,video/*" multiple></label></h2>
   <ul id="list"></ul>
-  <p class="foot">সব রেকর্ডিং শুধু আপনার ব্রাউজারেই থাকে, কোথাও আপলোড হয় না। <kbd>Space</kbd> রেকর্ড/স্টপ · <kbd>P</kbd> বিরতি · <kbd>Esc</kbd> বাতিল</p>
+  <p class="foot">রেকর্ডিং আর প্রসেসিং সব আপনার ব্রাউজারেই হয়, কোথাও আপলোড হয় না। <kbd>Space</kbd> রেকর্ড/স্টপ · <kbd>P</kbd> বিরতি · <kbd>Esc</kbd> বাতিল</p>
 </main>
 <div id="toast" role="status" hidden></div>
 
+<script>
+/*DSP-START*/
+function DSP() {
+  const TAU = Math.PI * 2, cache = {};
+
+  function fft(N) {
+    if (cache[N]) return cache[N];
+    const bits = Math.log2(N), rev = new Uint32Array(N), cs = new Float64Array(N / 2), sn = new Float64Array(N / 2);
+    for (let i = 1; i < N; i++) rev[i] = (rev[i >> 1] >> 1) | ((i & 1) << (bits - 1));
+    for (let i = 0; i < N / 2; i++) { cs[i] = Math.cos(TAU * i / N); sn[i] = Math.sin(TAU * i / N); }
+    return cache[N] = (re, im, inv) => {
+      for (let i = 0; i < N; i++) { const j = rev[i]; if (j > i) { let t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; } }
+      const sg = inv ? -1 : 1;
+      for (let size = 2; size <= N; size <<= 1) {
+        const half = size >> 1, step = N / size;
+        for (let i = 0; i < N; i += size) for (let j = 0, k = 0; j < half; j++, k += step) {
+          const a = i + j, b = a + half, c = cs[k], s = sg * sn[k];
+          const tr = re[b] * c + im[b] * s, ti = im[b] * c - re[b] * s;
+          re[b] = re[a] - tr; im[b] = im[a] - ti; re[a] += tr; im[a] += ti;
+        }
+      }
+      if (inv) for (let i = 0; i < N; i++) { re[i] /= N; im[i] /= N; }
+    };
+  }
+  const hann = N => Float64Array.from({ length: N }, (_, i) => 0.5 - 0.5 * Math.cos(TAU * i / N));
+
+  // short-time Fourier transform with overlap-add resynthesis; fn edits each frame's spectrum
+  function stft(x, N, hop, fn, prog, p0, p1) {
+    const F = fft(N), w = hann(N), re = new Float64Array(N), im = new Float64Array(N), L = x.length, y = new Float32Array(L);
+    const norm = 1 / (N / hop * 0.375), total = (L + N) / hop;
+    let f = 0;
+    for (let s = -N + hop; s < L; s += hop, f++) {
+      for (let i = 0; i < N; i++) { const j = s + i; re[i] = j >= 0 && j < L ? x[j] * w[i] : 0; im[i] = 0; }
+      F(re, im, false);
+      fn(re, im);
+      F(re, im, true);
+      for (let i = 0; i < N; i++) { const j = s + i; if (j >= 0 && j < L) y[j] += re[i] * w[i] * norm; }
+      if (prog && !(f & 127)) prog(p0 + (p1 - p0) * f / total);
+    }
+    return y;
+  }
+
+  // RBJ biquads
+  function bq(t, f, sr, q, g = 0) {
+    const A = 10 ** (g / 40), w = TAU * f / sr, c = Math.cos(w), s = Math.sin(w), al = s / (2 * q), sq = 2 * Math.sqrt(A) * al;
+    let b0, b1, b2, a0, a1, a2;
+    if (t === 'hp') { b0 = (1 + c) / 2; b1 = -(1 + c); b2 = b0; a0 = 1 + al; a1 = -2 * c; a2 = 1 - al; }
+    else if (t === 'lp') { b0 = (1 - c) / 2; b1 = 1 - c; b2 = b0; a0 = 1 + al; a1 = -2 * c; a2 = 1 - al; }
+    else if (t === 'peak') { b0 = 1 + al * A; b1 = -2 * c; b2 = 1 - al * A; a0 = 1 + al / A; a1 = -2 * c; a2 = 1 - al / A; }
+    else if (t === 'hs') { b0 = A * ((A + 1) + (A - 1) * c + sq); b1 = -2 * A * ((A - 1) + (A + 1) * c); b2 = A * ((A + 1) + (A - 1) * c - sq); a0 = (A + 1) - (A - 1) * c + sq; a1 = 2 * ((A - 1) - (A + 1) * c); a2 = (A + 1) - (A - 1) * c - sq; }
+    else { b0 = A * ((A + 1) - (A - 1) * c + sq); b1 = 2 * A * ((A - 1) - (A + 1) * c); b2 = A * ((A + 1) - (A - 1) * c - sq); a0 = (A + 1) + (A - 1) * c + sq; a1 = -2 * ((A - 1) + (A + 1) * c); a2 = (A + 1) + (A - 1) * c - sq; }
+    return [b0 / a0, b1 / a0, b2 / a0, a1 / a0, a2 / a0];
+  }
+  function filt(x, [b0, b1, b2, a1, a2]) {
+    let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+    for (let i = 0; i < x.length; i++) { const v = x[i], y = b0 * v + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2; x2 = x1; x1 = v; y2 = y1; y1 = y; x[i] = y; }
+    return x;
+  }
+  const eq = (x, sr, list) => { for (const [t, f, q, g] of list) if (f < sr * 0.45 && (t === 'hp' || t === 'lp' || g)) filt(x, bq(t, f, sr, q, g)); return x; };
+
+  // 10 ms frame levels (50 ms windows) and a speech/silence threshold
+  function frames(x, sr) {
+    const hop = Math.round(sr * 0.01), h = Math.round(sr * 0.025), n = Math.max(1, Math.ceil(x.length / hop)), db = new Float32Array(n);
+    for (let f = 0; f < n; f++) {
+      const a = Math.max(0, f * hop - h), b = Math.min(x.length, f * hop + h);
+      let e = 0; for (let i = a; i < b; i++) e += x[i] * x[i];
+      db[f] = 10 * Math.log10(e / Math.max(1, b - a) + 1e-12);
+    }
+    return { db, hop };
+  }
+  function thresh(db) {
+    const s = Float32Array.from(db).sort(), lo = s[Math.floor(s.length * 0.1)], hi = s[Math.floor(s.length * 0.95)];
+    return Math.max(lo + Math.max(6, 0.3 * (hi - lo)), -65);
+  }
+  function smooth(a, k) { // zero-phase one-pole
+    for (let i = 1; i < a.length; i++) a[i] = a[i - 1] + (a[i] - a[i - 1]) * k;
+    for (let i = a.length - 2; i >= 0; i--) a[i] = a[i + 1] + (a[i] - a[i + 1]) * k;
+    return a;
+  }
+  function gainDb(x, g, hop) {
+    const lin = g.map(v => 10 ** (v / 20)), n = lin.length - 1;
+    for (let i = 0; i < x.length; i++) { const p = i / hop, k = Math.min(n, p | 0), k2 = Math.min(n, k + 1); x[i] *= lin[k] + (lin[k2] - lin[k]) * (p - k); }
+    return x;
+  }
+
+  // spectral noise reduction: learns the noise from the quietest moments
+  function denoise(x, sr, amt, prog) {
+    const N = sr > 32000 ? 2048 : 1024, hop = N / 4, H = N / 2 + 1, nf = Math.floor((x.length - N) / hop);
+    if (nf < 10) return x;
+    const F = fft(N), w = hann(N), e = [];
+    for (let f = 0; f < nf; f++) { let s = 0; const o = f * hop; for (let i = 0; i < N; i += 2) s += x[o + i] * x[o + i]; e.push([s, o]); }
+    e.sort((a, b) => a[0] - b[0]);
+    const pick = e.slice(0, Math.max(8, Math.round(nf * 0.08)));
+    const noise = new Float64Array(H), re = new Float64Array(N), im = new Float64Array(N);
+    for (const [, o] of pick) {
+      for (let i = 0; i < N; i++) { re[i] = x[o + i] * w[i]; im[i] = 0; }
+      F(re, im, false);
+      for (let k = 0; k < H; k++) noise[k] += (re[k] * re[k] + im[k] * im[k]) / pick.length;
+    }
+    const beta = 1.5 + 2.5 * amt, floor = 10 ** (-(8 + 16 * amt) / 20), prev = new Float64Array(H).fill(1), g = new Float64Array(H);
+    return stft(x, N, hop, (re, im) => {
+      for (let k = 0; k < H; k++) {
+        const p = re[k] * re[k] + im[k] * im[k];
+        const v = Math.max(floor, Math.sqrt(Math.max(0, 1 - beta * noise[k] / (p + 1e-20))));
+        prev[k] = v >= prev[k] ? v : prev[k] * 0.6 + v * 0.4;
+      }
+      for (let k = 0; k < H; k++) g[k] = (prev[k ? k - 1 : 0] + 2 * prev[k] + prev[k < H - 1 ? k + 1 : k]) / 4;
+      for (let k = 0; k < H; k++) { re[k] *= g[k]; im[k] *= g[k]; }
+      for (let k = 1; k < N / 2; k++) { re[N - k] = re[k]; im[N - k] = -im[k]; }
+    }, prog, 0.05, 0.35);
+  }
+
+  // quiets the gaps between words
+  function gate(x, sr, depth) {
+    const { db, hop } = frames(x, sr), thr = thresh(db), n = db.length, v = new Uint8Array(n), g = new Float32Array(n);
+    for (let i = 0; i < n; i++) if (db[i] > thr) for (let j = Math.max(0, i - 4); j <= Math.min(n - 1, i + 20); j++) v[j] = 1;
+    for (let i = 0; i < n; i++) g[i] = v[i] ? 0 : -depth;
+    return gainDb(x, smooth(g, 0.25), hop);
+  }
+
+  // phase-vocoder pitch shift with separate formant (voice character) control
+  function shift(x, sr, P, Fm, prog) {
+    const N = sr > 32000 ? 2048 : 1024, os = 4, hop = N / os, H = N / 2 + 1, ex = TAU / os, F = fft(N);
+    const lastPh = new Float64Array(H), sumPh = new Float64Array(H), mag = new Float64Array(H), frq = new Float64Array(H);
+    const sm = new Float64Array(H), sf = new Float64Array(H), env = new Float64Array(H), cr = new Float64Array(N), ci = new Float64Array(N);
+    const Lq = Math.max(16, Math.round(sr * 0.0012)), useEnv = Math.abs(P - Fm) > 1e-3;
+    return stft(x, N, hop, (re, im) => {
+      for (let k = 0; k < H; k++) {
+        const ph = Math.atan2(im[k], re[k]);
+        let d = ph - lastPh[k] - k * ex; lastPh[k] = ph;
+        d -= TAU * Math.round(d / TAU);
+        mag[k] = Math.hypot(re[k], im[k]); frq[k] = k + d / ex;
+      }
+      if (useEnv) { // cepstral spectral envelope
+        for (let k = 0; k < N; k++) { cr[k] = Math.log(mag[k < H ? k : N - k] + 1e-9); ci[k] = 0; }
+        F(cr, ci, true);
+        for (let q = Lq; q <= N - Lq; q++) cr[q] = 0;
+        ci.fill(0);
+        F(cr, ci, false);
+        for (let k = 0; k < H; k++) env[k] = Math.exp(cr[k]);
+      }
+      sm.fill(0); sf.fill(0);
+      for (let k = 0; k < H; k++) {
+        const t = Math.round(k * P);
+        if (t >= H) break;
+        sm[t] += useEnv ? mag[k] / env[k] : mag[k];
+        sf[t] = frq[k] * P;
+      }
+      let eIn = 0, eOut = 0;
+      for (let k = 0; k < H; k++) {
+        if (useEnv) { const s = k / Fm, i = s | 0; sm[k] *= i >= H - 1 ? env[H - 1] : env[i] + (env[i + 1] - env[i]) * (s - i); }
+        eIn += mag[k] * mag[k]; eOut += sm[k] * sm[k];
+      }
+      const sc = eOut > 1e-20 ? Math.min(4, Math.sqrt(eIn / eOut)) : 1; // keep each frame's energy
+      for (let k = 0; k < H; k++) {
+        sumPh[k] = (sumPh[k] + sf[k] * ex) % TAU;
+        re[k] = sm[k] * sc * Math.cos(sumPh[k]); im[k] = sm[k] * sc * Math.sin(sumPh[k]);
+      }
+      for (let k = 1; k < N / 2; k++) { re[N - k] = re[k]; im[N - k] = -im[k]; }
+    }, prog, 0.35, 0.75);
+  }
+
+  // after a pitch change, restore the original level moment by moment
+  function match(ref, y, sr) {
+    const a = frames(ref, sr), b = frames(y, sr), n = Math.min(a.db.length, b.db.length), g = new Float32Array(b.db.length);
+    for (let i = 0; i < n; i++) g[i] = Math.max(-6, Math.min(12, a.db[i] - b.db[i]));
+    return gainDb(y, smooth(g, 1 - Math.exp(-0.01 / 0.05)), b.hop);
+  }
+
+  // slow leveler: brings quiet and loud phrases to the same level
+  function leveler(x, sr, target = -20, maxG = 15) {
+    const { db, hop } = frames(x, sr), thr = thresh(db), n = db.length, W = 60;
+    const cp = new Float64Array(n + 1), cn = new Float64Array(n + 1), g = new Float32Array(n);
+    for (let i = 0; i < n; i++) { const v = db[i] > thr; cp[i + 1] = cp[i] + (v ? 10 ** (db[i] / 10) : 0); cn[i + 1] = cn[i] + v; }
+    let last = 0;
+    for (let i = 0; i < n; i++) {
+      const a = Math.max(0, i - W), b = Math.min(n, i + W + 1), c = cn[b] - cn[a];
+      if (c >= 5) last = Math.max(-maxG, Math.min(maxG, target - 10 * Math.log10((cp[b] - cp[a]) / c)));
+      g[i] = db[i] > thr ? last : Math.min(last, 0);
+    }
+    return gainDb(x, smooth(g, 1 - Math.exp(-0.01 / 0.08)), hop);
+  }
+
+  function comp(x, sr, thr = -22, ratio = 2.5, knee = 8, at = 0.004, rl = 0.12) {
+    const aD = Math.exp(-1 / (0.005 * sr)), aA = Math.exp(-1 / (at * sr)), aR = Math.exp(-1 / (rl * sr)), sl = 1 - 1 / ratio;
+    let ms = 0, gr = 0;
+    for (let i = 0; i < x.length; i++) {
+      ms = aD * ms + (1 - aD) * x[i] * x[i];
+      const o = 10 * Math.log10(ms + 1e-12) - thr;
+      const t = o <= -knee / 2 ? 0 : o >= knee / 2 ? o * sl : sl * (o + knee / 2) ** 2 / (2 * knee);
+      gr = t > gr ? aA * gr + (1 - aA) * t : aR * gr + (1 - aR) * t;
+      x[i] *= 10 ** (-gr / 20);
+    }
+    return x;
+  }
+
+  // de-esser: tames harsh s/sh sounds in the band above ~6 kHz
+  function deess(x, sr) {
+    const fc = Math.min(6000, sr * 0.3), l = bq('lp', fc, sr, Math.SQRT1_2), h = bq('hp', fc, sr, Math.SQRT1_2);
+    const lo = filt(filt(Float32Array.from(x), l), l), hi = filt(filt(Float32Array.from(x), h), h);
+    const a = Math.exp(-1 / (0.002 * sr)), r = Math.exp(-1 / (0.06 * sr)), gs = Math.exp(-1 / (0.003 * sr));
+    let eh = 0, ef = 0, g = 1;
+    for (let i = 0; i < x.length; i++) {
+      const hv = Math.abs(hi[i]), fv = Math.abs(x[i]);
+      eh = hv > eh ? a * eh + (1 - a) * hv : r * eh + (1 - r) * hv;
+      ef = fv > ef ? a * ef + (1 - a) * fv : r * ef + (1 - r) * fv;
+      const q = eh / (ef + 1e-9), t = q > 0.45 ? Math.max(0.3, (0.45 / q) ** 1.5) : 1;
+      g = gs * g + (1 - gs) * t;
+      x[i] = lo[i] + hi[i] * g;
+    }
+    return x;
+  }
+
+  // integrated loudness, ITU-R BS.1770
+  function lufs(x, sr) {
+    const y = filt(filt(Float32Array.from(x), bq('hs', 1681.97, sr, 0.7072, 4)), bq('hp', 38.13, sr, 0.5003));
+    const H = Math.round(0.1 * sr), seg = [], z = [];
+    for (let s = 0; s < y.length; s += H) { let e = 0; const t = Math.min(y.length, s + H); for (let i = s; i < t; i++) e += y[i] * y[i]; seg.push(e); }
+    for (let i = 0; i + 4 <= seg.length; i++) z.push((seg[i] + seg[i + 1] + seg[i + 2] + seg[i + 3]) / (4 * H));
+    if (!z.length) z.push(seg.reduce((a, b) => a + b, 0) / Math.max(1, y.length));
+    const L = e => -0.691 + 10 * Math.log10(e + 1e-20), mean = a => a.reduce((s, v) => s + v, 0) / a.length;
+    let g = z.filter(e => L(e) > -70);
+    if (!g.length) return -70;
+    const rel = L(mean(g)) - 10;
+    g = g.filter(e => L(e) > rel);
+    return L(mean(g));
+  }
+
+  // look-ahead peak limiter (offline, so it can look both ways)
+  function limit(x, sr, c) {
+    const n = x.length, L = Math.max(1, Math.round(sr * 0.003)), req = new Float32Array(n);
+    let over = false;
+    for (let i = 0; i < n; i++) { const a = Math.abs(x[i]); req[i] = a > c ? c / a : 1; if (a > c) over = true; }
+    if (!over) return x;
+    const mn = new Float32Array(n), dq = new Int32Array(n);
+    let h = 0, t = 0;
+    for (let i = 0; i < n + L; i++) {
+      if (i < n) { while (t > h && req[dq[t - 1]] >= req[i]) t--; dq[t++] = i; }
+      const m = i - L;
+      if (m >= 0) { while (dq[h] < m - L) h++; mn[m] = req[dq[h]]; }
+    }
+    let sum = 0, a = 0, b = 0, g = 1;
+    const rel = 1 - Math.exp(-1 / (0.06 * sr));
+    for (let i = 0; i < n; i++) {
+      while (b < Math.min(n, i + L + 1)) sum += mn[b++];
+      while (a < i - L) sum -= mn[a++];
+      g = Math.min(sum / (b - a), g + (1 - g) * rel);
+      x[i] *= g;
+    }
+    return x;
+  }
+
+  function trim(x, sr) {
+    const { db, hop } = frames(x, sr), thr = thresh(db);
+    let a = 0, b = db.length - 1;
+    while (a < db.length && db[a] <= thr) a++;
+    while (b > a && db[b] <= thr) b--;
+    if (a >= db.length) return x;
+    const y = x.slice(Math.max(0, a * hop - Math.round(sr * 0.15)), Math.min(x.length, (b + 1) * hop + Math.round(sr * 0.3)));
+    const fl = Math.min(y.length >> 1, Math.round(sr * 0.01));
+    for (let i = 0; i < fl; i++) { y[i] *= i / fl; y[y.length - 1 - i] *= i / fl; }
+    return y;
+  }
+
+  function process(x, sr, c, prog = () => {}) {
+    prog(0.02);
+    filt(x, bq('hp', 70, sr, Math.SQRT1_2));
+    if (c.nr) { x = denoise(x, sr, c.nrAmt, prog); x = gate(x, sr, 6 + 10 * c.nrAmt); }
+    prog(0.35);
+    const P = 2 ** (c.pitch / 12), Fm = 1 + c.formant / 100;
+    if (Math.abs(P - 1) > 1e-3 || Math.abs(Fm - 1) > 1e-3) x = match(x, shift(x, sr, P, Fm, prog), sr);
+    prog(0.76);
+    eq(x, sr, [['ls', 140, Math.SQRT1_2, c.bass]]);
+    if (c.clear) eq(x, sr, [['hp', 85, Math.SQRT1_2], ['peak', 250, 1, -2.5], ['peak', 3200, 0.9, 3], ['hs', 10000, Math.SQRT1_2, 2.5]]);
+    prog(0.8);
+    if (c.level) { x = leveler(x, sr); comp(x, sr); }
+    if (c.clear) deess(x, sr);
+    prog(0.9);
+    const ceil = c.pro ? 10 ** (-1 / 20) : 0.99;
+    for (let pass = 0; c.pro && pass < 3; pass++) {
+      const L = lufs(x, sr);
+      if (L < -69 || Math.abs(L + 16) < 0.3) break;
+      const g = 10 ** ((-16 - L) / 20);
+      for (let i = 0; i < x.length; i++) x[i] *= g;
+      limit(x, sr, ceil);
+    }
+    limit(x, sr, ceil);
+    if (c.trim) x = trim(x, sr);
+    prog(1);
+    return x;
+  }
+
+  return { process, lufs };
+}
+/*DSP-END*/
+</script>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -117,22 +456,57 @@ const I = {
   pause: '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>',
   play: '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l12-7z"/></svg>',
   del: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',
-  dl: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>'
+  dl: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>',
+  fx: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9v6M8 6v12M12 3v18M16 7v10M20 10v4"/></svg>'
 };
+const VOICES = [
+  { id: 'normal', n: 'স্বাভাবিক', p: 0, f: 0, b: 0 },
+  { id: 'deep', n: 'মোটা', p: -5, f: -8, b: 3 },
+  { id: 'thin', n: 'পাতলা', p: 2, f: 6, b: -2 },
+  { id: 'male', n: 'ছেলে', p: -4, f: -12, b: 1.5 },
+  { id: 'female', n: 'মেয়ে', p: 5, f: 15, b: -1 },
+  { id: 'child', n: 'বাচ্চা', p: 9, f: 28, b: -3 }
+];
 
 // ---------- settings ----------
-const S = { fmt: 'mp3', kbps: '128', mic: '', ch: '1', ns: true, ec: true, agc: true };
-try { Object.assign(S, JSON.parse(localStorage.getItem('vr-settings')) || {}); } catch {}
+const S = { fmt: 'mp3', kbps: '128', mic: '', ch: '1', ns: false, ec: false, agc: false,
+  voice: 'normal', pitch: 0, formant: 0, bass: 0, nr: true, nrAmt: 60, clear: true, level: true, pro: true, trim: true, v: 2 };
+try {
+  const saved = JSON.parse(localStorage.getItem('vr-settings')) || {};
+  if (saved.v !== 2) { delete saved.ns; delete saved.ec; delete saved.agc; delete saved.v; }
+  Object.assign(S, saved);
+} catch {}
 const saveS = () => { try { localStorage.setItem('vr-settings', JSON.stringify(S)); } catch {} };
 
 const MIME = ['audio/webm;codecs=opus', 'audio/ogg;codecs=opus', 'audio/mp4', 'audio/webm']
   .find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || '';
-const extOf = m => m.includes('ogg') ? 'ogg' : m.includes('mp4') ? 'm4a' : 'webm';
+const extOf = m => /ogg/.test(m) ? 'ogg' : /mp4|m4a|aac/.test(m) ? 'm4a' : /mpeg|mp3/.test(m) ? 'mp3' : /wav/.test(m) ? 'wav' : 'webm';
 $('#origOpt').textContent = 'আসল (' + extOf(MIME).toUpperCase() + ')';
 
 for (const k of ['fmt', 'kbps', 'mic', 'ch']) $('#' + k).onchange = e => { S[k] = e.target.value; saveS(); if (k === 'fmt') labels(); };
-for (const k of ['ns', 'ec', 'agc']) { $('#' + k).checked = S[k]; $('#' + k).onchange = e => { S[k] = e.target.checked; saveS(); }; }
 for (const k of ['fmt', 'kbps', 'ch']) $('#' + k).value = S[k];
+for (const k of ['ns', 'ec', 'agc', 'nr', 'clear', 'level', 'pro', 'trim']) { $('#' + k).checked = S[k]; $('#' + k).onchange = e => { S[k] = e.target.checked; saveS(); }; }
+
+// ---------- studio controls ----------
+const sign = v => (v > 0 ? '+' : '') + v;
+const OUT = { pitch: v => sign(v), formant: v => sign(v) + '%', bass: v => sign(v), nrAmt: v => v + '%' };
+$('#voices').innerHTML = VOICES.map(v => `<button class="chip" data-v="${v.id}" aria-pressed="false">${v.n}</button>`).join('');
+function studioUI() {
+  for (const b of $('#voices').children) b.setAttribute('aria-pressed', b.dataset.v === S.voice);
+  for (const k in OUT) { $('#' + k).value = S[k]; $('#' + k + 'O').textContent = OUT[k](+S[k]); }
+}
+$('#voices').onclick = e => {
+  const v = VOICES.find(x => x.id === e.target.closest('.chip')?.dataset.v); if (!v) return;
+  Object.assign(S, { voice: v.id, pitch: v.p, formant: v.f, bass: v.b }); saveS(); studioUI();
+};
+for (const k in OUT) $('#' + k).oninput = e => {
+  S[k] = +e.target.value;
+  if (k !== 'nrAmt') { const m = VOICES.find(v => v.p === S.pitch && v.f === S.formant && v.b === S.bass); S.voice = m ? m.id : 'custom'; }
+  saveS(); studioUI();
+};
+studioUI();
+const fxOn = () => S.nr || S.clear || S.level || S.pro || S.trim || S.pitch || S.formant || S.bass;
+const fxLabel = () => { const v = VOICES.find(x => x.id === S.voice); return 'স্টুডিও' + (S.voice === 'normal' ? '' : ' · ' + (v ? v.n : 'কাস্টম')); };
 
 // ---------- helpers ----------
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -173,67 +547,25 @@ async function tx(mode, fn) {
     });
   } catch (e) { console.warn('storage', e); }
 }
-const dbPut = it => tx('readwrite', s => s.put(it));
+const plain = it => ({ id: it.id, name: it.name, blob: it.blob, mime: it.mime, dur: it.dur, at: it.at, fx: it.fx || null, fxDur: it.fxDur || 0, fxLabel: it.fxLabel || '', view: it.view || 'fx' });
+const dbPut = it => tx('readwrite', s => s.put(plain(it)));
 const dbDel = id => tx('readwrite', s => s.delete(id));
 
-// ---------- recordings list ----------
-let items = [];
-const urls = new Map();
-const urlOf = it => { if (!urls.has(it.id)) urls.set(it.id, URL.createObjectURL(it.blob)); return urls.get(it.id); };
-const fmtLabel = () => S.fmt === 'orig' ? extOf(MIME).toUpperCase() : S.fmt.toUpperCase();
-const list = $('#list');
-
-function render() {
-  $('#count').textContent = items.length ? items.length + 'টি' : '';
-  list.innerHTML = items.length ? items.map(it => `<li data-id="${esc(it.id)}">
-    <div class="top"><input class="name" aria-label="নাম" value="${esc(it.name)}" spellcheck="false"><span class="sub">${fmtTime(it.dur)} · ${fmtSize(it.blob.size)}</span></div>
-    <div class="bot"><audio controls preload="metadata" src="${urlOf(it)}"></audio>
-      <button class="ib dl" title="ডাউনলোড">${I.dl}<b>${fmtLabel()}</b></button>
-      <button class="ib rm" title="মুছুন" aria-label="মুছুন">${I.del}</button></div></li>`).join('')
-    : '<li class="empty">এখনও কোনো রেকর্ডিং নেই। লাল বোতাম চাপুন।</li>';
-}
-function labels() { for (const b of list.querySelectorAll('.dl b')) b.textContent = fmtLabel(); }
-const itemOf = el => items.find(x => x.id === el.closest('li')?.dataset.id);
-
-list.addEventListener('click', e => {
-  const it = itemOf(e.target); if (!it) return;
-  if (e.target.closest('.dl')) download(it, e.target.closest('.dl'));
-  if (e.target.closest('.rm')) remove(it);
-});
-list.addEventListener('change', e => {
-  const it = itemOf(e.target);
-  if (it && e.target.matches('.name')) { it.name = e.target.value.trim() || it.name; e.target.value = it.name; dbPut(it); }
-});
-list.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('.name')) e.target.blur(); });
-// WebM from MediaRecorder has no duration: force the player to find it so seeking works
-list.addEventListener('loadedmetadata', e => {
-  const a = e.target;
-  if (a.duration === Infinity) { a.currentTime = 1e101; a.addEventListener('timeupdate', () => { a.currentTime = 0; }, { once: true }); }
-}, true);
-list.addEventListener('play', e => { for (const a of list.querySelectorAll('audio')) if (a !== e.target) a.pause(); }, true);
-
-function remove(it) {
-  const i = items.indexOf(it);
-  items.splice(i, 1); render(); dbDel(it.id);
-  toast('মুছে ফেলা হয়েছে', () => { items.splice(i, 0, it); dbPut(it); render(); });
-}
-
-// ---------- export ----------
-async function decode(blob) {
-  const ac = new (window.AudioContext || window.webkitAudioContext)();
-  try { return await ac.decodeAudioData(await blob.arrayBuffer()); } finally { ac.close(); }
-}
+// ---------- audio helpers ----------
+const newCtx = () => new (window.AudioContext || window.webkitAudioContext)();
+async function decode(blob) { const ac = newCtx(); try { return await ac.decodeAudioData(await blob.arrayBuffer()); } finally { ac.close(); } }
+const mono = b => { const n = b.length, ch = b.numberOfChannels, y = new Float32Array(n); for (let c = 0; c < ch; c++) { const d = b.getChannelData(c); for (let i = 0; i < n; i++) y[i] += d[i] / ch; } return y; };
+const chans = b => Array.from({ length: Math.min(2, b.numberOfChannels) }, (_, c) => b.getChannelData(c));
 const toI16 = f => { const o = new Int16Array(f.length); for (let i = 0; i < f.length; i++) { const s = Math.max(-1, Math.min(1, f[i])); o[i] = s < 0 ? s * 0x8000 : s * 0x7fff; } return o; };
 
-function toWav(b) {
-  const ch = Math.min(2, b.numberOfChannels), n = b.length, sr = b.sampleRate, size = n * ch * 2;
-  const v = new DataView(new ArrayBuffer(44 + size));
+function wav(chs, sr) {
+  const ch = chs.length, n = chs[0].length, size = n * ch * 2, v = new DataView(new ArrayBuffer(44 + size));
   const w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
   w(0, 'RIFF'); v.setUint32(4, 36 + size, true); w(8, 'WAVE'); w(12, 'fmt ');
   v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, ch, true); v.setUint32(24, sr, true);
   v.setUint32(28, sr * ch * 2, true); v.setUint16(32, ch * 2, true); v.setUint16(34, 16, true);
   w(36, 'data'); v.setUint32(40, size, true);
-  const d = Array.from({ length: ch }, (_, c) => toI16(b.getChannelData(c)));
+  const d = chs.map(toI16);
   for (let i = 0, o = 44; i < n; i++) for (let c = 0; c < ch; c++, o += 2) v.setInt16(o, d[c][i], true);
   return new Blob([v], { type: 'audio/wav' });
 }
@@ -248,10 +580,8 @@ const loadLame = () => lameP ??= new Promise((ok, no) => {
   s.onerror = () => { lameP = null; s.remove(); no(new Error('MP3 এনকোডার লোড হয়নি (ইন্টারনেট দরকার)')); };
   document.head.append(s);
 });
-
-function toMp3(b, kbps) {
-  const ch = Math.min(2, b.numberOfChannels), enc = new lamejs.Mp3Encoder(ch, b.sampleRate, kbps);
-  const L = toI16(b.getChannelData(0)), R = ch > 1 ? toI16(b.getChannelData(1)) : null, out = [];
+function mp3(chs, sr, kbps) {
+  const enc = new lamejs.Mp3Encoder(chs.length, sr, kbps), L = toI16(chs[0]), R = chs[1] ? toI16(chs[1]) : null, out = [];
   for (let i = 0; i < L.length; i += 1152) {
     const m = R ? enc.encodeBuffer(L.subarray(i, i + 1152), R.subarray(i, i + 1152)) : enc.encodeBuffer(L.subarray(i, i + 1152));
     if (m.length) out.push(new Uint8Array(m));
@@ -260,29 +590,142 @@ function toMp3(b, kbps) {
   return new Blob(out, { type: 'audio/mpeg' });
 }
 
+// ---------- studio processing (Web Worker, falls back to this page) ----------
+let worker, wid = 0;
+const jobs = new Map();
+function runDSP(x, sr, cfg, onp) {
+  if (worker === undefined) {
+    try {
+      const src = DSP.toString() + '\nconst D=DSP();onmessage=e=>{const{id,x,sr,cfg}=e.data;try{const y=D.process(x,sr,cfg,p=>postMessage({id,p}));postMessage({id,y},[y.buffer])}catch(err){postMessage({id,err:String(err&&err.message||err)})}}';
+      worker = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
+      worker.onmessage = e => {
+        const { id, p, y, err } = e.data, j = jobs.get(id); if (!j) return;
+        if (p != null) return j.onp(p);
+        jobs.delete(id); err ? j.no(new Error(err)) : j.ok(y);
+      };
+      worker.onerror = e => { e.preventDefault(); for (const j of jobs.values()) j.no(new Error(e.message || 'worker')); jobs.clear(); worker = null; };
+    } catch { worker = null; }
+  }
+  if (!worker) return new Promise(r => setTimeout(r, 30)).then(() => DSP().process(x, sr, cfg, onp));
+  return new Promise((ok, no) => { const id = ++wid; jobs.set(id, { ok, no, onp }); worker.postMessage({ id, x, sr, cfg }, [x.buffer]); });
+}
+
+let queue = Promise.resolve();
+const enqueue = it => { it.busy = 0; upd(it); queue = queue.then(() => studio(it)); };
+async function studio(it) {
+  const cfg = { pitch: S.pitch, formant: S.formant, bass: S.bass, nr: S.nr, nrAmt: S.nrAmt / 100, clear: S.clear, level: S.level, pro: S.pro, trim: S.trim }, label = fxLabel();
+  try {
+    const ab = await decode(it.blob);
+    if (!it.dur) it.dur = ab.duration * 1000;
+    const y = await runDSP(mono(ab), ab.sampleRate, cfg, p => prog(it, p));
+    drop(it, 'fx');
+    Object.assign(it, { fx: wav([y], ab.sampleRate), fxDur: y.length / ab.sampleRate * 1000, fxLabel: label, view: 'fx' });
+    delete it.busy;
+    if (items.includes(it)) { dbPut(it); upd(it); }
+  } catch (e) {
+    delete it.busy; upd(it);
+    toast('প্রসেস করা যায়নি: ' + (e.message || e));
+  }
+}
+function prog(it, p) {
+  const li = rowOf(it); if (!li) return;
+  const pc = Math.round(p * 100) + '%', bar = li.querySelector('.bar i');
+  if (bar) { bar.style.width = pc; li.querySelector('.pct').textContent = pc; }
+}
+
+// ---------- recordings list ----------
+let items = [];
+const urls = new Map();
+const urlOf = (it, v) => { const k = it.id + v; if (!urls.has(k)) urls.set(k, URL.createObjectURL(v === 'fx' ? it.fx : it.blob)); return urls.get(k); };
+const drop = (it, v) => { const k = it.id + v; if (urls.has(k)) { URL.revokeObjectURL(urls.get(k)); urls.delete(k); } };
+const viewOf = it => it.fx && it.view !== 'raw' ? 'fx' : 'raw';
+const fmtLabel = it => S.fmt !== 'orig' ? S.fmt.toUpperCase() : viewOf(it) === 'fx' ? 'WAV' : extOf(it.mime).toUpperCase();
+const list = $('#list');
+const rowOf = it => [...list.children].find(li => li.dataset.id === it.id);
+
+function rowHTML(it) {
+  const v = viewOf(it), blob = v === 'fx' ? it.fx : it.blob, busy = it.busy != null;
+  const mid = busy ? `<div class="mid"><div class="bar"><i style="width:${Math.round(it.busy * 100)}%"></i></div><span class="pct">${Math.round(it.busy * 100)}%</span></div>`
+    : it.fx ? `<div class="mid"><div class="seg" role="group" aria-label="সংস্করণ"><button class="vb${v === 'fx' ? ' on' : ''}" data-v="fx" aria-pressed="${v === 'fx'}">${esc(it.fxLabel || 'স্টুডিও')}</button><button class="vb${v === 'raw' ? ' on' : ''}" data-v="raw" aria-pressed="${v === 'raw'}">আসল</button></div></div>` : '';
+  return `<li data-id="${esc(it.id)}">
+    <div class="top"><input class="name" aria-label="নাম" value="${esc(it.name)}" spellcheck="false"><span class="sub">${fmtTime((v === 'fx' ? it.fxDur : it.dur) || 0)} · ${fmtSize(blob.size)}</span></div>
+    ${mid}
+    <div class="bot"><audio controls preload="metadata" src="${urlOf(it, v)}"></audio>
+      <button class="ib fxb" title="এখনকার স্টুডিও সেটিং দিয়ে আবার প্রসেস করুন"${busy ? ' disabled' : ''}>${I.fx}<b>স্টুডিও</b></button>
+      <button class="ib dl" title="ডাউনলোড">${I.dl}<b>${fmtLabel(it)}</b></button>
+      <button class="ib rm" title="মুছুন" aria-label="মুছুন">${I.del}</button></div></li>`;
+}
+function render() {
+  $('#count').textContent = items.length ? items.length + 'টি' : '';
+  list.innerHTML = items.length ? items.map(rowHTML).join('') : '<li class="empty">এখনও কোনো রেকর্ডিং নেই। লাল বোতাম চাপুন, অথবা একটা অডিও ফাইল আনুন।</li>';
+}
+function upd(it) {
+  const li = rowOf(it); if (!li) return;
+  const a = li.querySelector('audio');
+  if (a && !a.paused && it.busy != null) { li.querySelector('.fxb').disabled = true; return; }
+  li.outerHTML = rowHTML(it);
+}
+function labels() { for (const it of items) { const b = rowOf(it)?.querySelector('.dl b'); if (b) b.textContent = fmtLabel(it); } }
+const itemOf = el => items.find(x => x.id === el.closest('li')?.dataset.id);
+
+list.addEventListener('click', e => {
+  const it = itemOf(e.target); if (!it) return;
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.matches('.dl')) download(it, b);
+  else if (b.matches('.rm')) remove(it);
+  else if (b.matches('.fxb')) enqueue(it);
+  else if (b.matches('.vb') && it.view !== b.dataset.v) { it.view = b.dataset.v; upd(it); dbPut(it); }
+});
+list.addEventListener('change', e => {
+  const it = itemOf(e.target);
+  if (it && e.target.matches('.name')) { it.name = e.target.value.trim() || it.name; e.target.value = it.name; dbPut(it); }
+});
+list.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('.name')) e.target.blur(); });
+// WebM from MediaRecorder has no duration: make the player find it so seeking works
+list.addEventListener('loadedmetadata', e => {
+  const a = e.target;
+  if (a.duration === Infinity) { a.currentTime = 1e101; a.addEventListener('timeupdate', () => { a.currentTime = 0; }, { once: true }); }
+}, true);
+list.addEventListener('play', e => { for (const a of list.querySelectorAll('audio')) if (a !== e.target) a.pause(); }, true);
+
+function remove(it) {
+  const i = items.indexOf(it);
+  items.splice(i, 1); render(); dbDel(it.id);
+  toast('মুছে ফেলা হয়েছে', () => { items.splice(i, 0, it); dbPut(it); render(); });
+}
+
 async function download(it, btn) {
-  let blob = it.blob, ext = extOf(it.mime);
-  if (S.fmt !== 'orig') {
+  const v = viewOf(it), src = v === 'fx' ? it.fx : it.blob;
+  let blob = src, ext = v === 'fx' ? 'wav' : extOf(it.mime);
+  if (S.fmt !== 'orig' && !(S.fmt === 'wav' && v === 'fx')) {
     const lbl = btn.querySelector('b'), was = lbl.textContent;
     btn.disabled = true; lbl.textContent = '…';
     try {
       if (S.fmt === 'mp3') await loadLame();
       await new Promise(r => setTimeout(r, 30));
-      const buf = await decode(it.blob);
-      if (S.fmt === 'wav') { blob = toWav(buf); ext = 'wav'; } else { blob = toMp3(buf, +S.kbps); ext = 'mp3'; }
+      const buf = await decode(src);
+      if (S.fmt === 'wav') { blob = wav(chans(buf), buf.sampleRate); ext = 'wav'; }
+      else { blob = mp3(chans(buf), buf.sampleRate, +S.kbps); ext = 'mp3'; }
     } catch (err) {
-      toast((err.message || 'রূপান্তর করা যায়নি') + '। আসল ফাইল ডাউনলোড হচ্ছে।');
+      toast((err.message || 'রূপান্তর করা যায়নি') + '। ' + ext.toUpperCase() + ' ফাইল ডাউনলোড হচ্ছে।');
     } finally { btn.disabled = false; lbl.textContent = was; }
   }
-  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: safeName(it.name) + '.' + ext });
+  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: safeName(it.name) + (v === 'fx' ? '-studio' : '') + '.' + ext });
   document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 20000);
 }
 
+$('#file').onchange = e => {
+  for (const f of e.target.files) {
+    const it = { id: Date.now() + Math.random().toString(36).slice(2, 7), name: f.name.replace(/\.[^.]+$/, ''), blob: f, mime: f.type || 'audio/webm', dur: 0, at: Date.now() };
+    items.unshift(it); render(); dbPut(it); enqueue(it);
+  }
+  e.target.value = '';
+};
+
 // ---------- recorder ----------
 let stream, rec, actx, an, chunks = [], bytes = 0, t0 = 0, acc = 0, discard = false, wake, startedAt;
 const elapsed = () => acc + (rec?.state === 'recording' ? performance.now() - t0 : 0);
-
 const pauseBtn = $('#pause'), recBtn = $('#rec'), cancelBtn = $('#cancel');
 pauseBtn.innerHTML = I.pause; cancelBtn.innerHTML = I.del;
 
@@ -321,12 +764,12 @@ async function start() {
   recBtn.disabled = false;
   mics();
   try {
-    actx = new (window.AudioContext || window.webkitAudioContext)();
+    actx = newCtx();
     an = actx.createAnalyser(); an.fftSize = 2048;
     actx.createMediaStreamSource(stream).connect(an);
   } catch { an = null; }
   chunks = []; bytes = 0; acc = 0; discard = false; hist = [];
-  rec = new MediaRecorder(stream, { mimeType: MIME || undefined, audioBitsPerSecond: +S.kbps * 1000 });
+  rec = new MediaRecorder(stream, { mimeType: MIME || undefined, audioBitsPerSecond: Math.max(128, +S.kbps) * 1000 });
   rec.ondataavailable = e => { if (e.data.size) { chunks.push(e.data); bytes += e.data.size; } };
   rec.onstop = finish;
   rec.start(250);
@@ -335,9 +778,9 @@ async function start() {
   ui();
 }
 
-function stop(drop) {
+function stop(dropIt) {
   if (!rec || rec.state === 'inactive') return;
-  discard = !!drop;
+  discard = !!dropIt;
   acc = elapsed();
   rec.stop();
 }
@@ -355,7 +798,7 @@ function finish() {
   chunks = [];
   items.unshift(it); render(); dbPut(it);
   ui();
-  toast('সেভ হয়েছে · ' + fmtTime(dur));
+  if (fxOn()) { enqueue(it); toast('সেভ হয়েছে · স্টুডিও ভয়েস তৈরি হচ্ছে'); } else toast('সেভ হয়েছে · ' + fmtTime(dur));
 }
 
 function togglePause() {
@@ -370,12 +813,12 @@ pauseBtn.onclick = togglePause;
 cancelBtn.onclick = () => stop(true);
 
 addEventListener('keydown', e => {
-  if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('input,select,textarea,button,audio,summary')) return;
+  if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('input,select,textarea,button,audio,summary,label')) return;
   if (e.code === 'Space') { e.preventDefault(); rec ? stop() : start(); }
   else if (e.key === 'p' || e.key === 'P') togglePause();
   else if (e.key === 'Escape' && rec) stop(true);
 });
-addEventListener('beforeunload', e => { if (rec) { e.preventDefault(); e.returnValue = ''; } });
+addEventListener('beforeunload', e => { if (rec || items.some(x => x.busy != null)) { e.preventDefault(); e.returnValue = ''; } });
 
 async function mics() {
   try {
@@ -412,10 +855,10 @@ function frame(now) {
   g.fillStyle = col.l; g.fillRect(0, H / 2 - r / 2, W, r);
   const paused = rec?.state === 'paused';
   for (let i = 0; i < hist.length; i++) {
-    const v = hist[hist.length - 1 - i], h = Math.max(r * 2, Math.min(1, Math.pow(v, 0.6)) * (H - 12 * r));
+    const v = hist[hist.length - 1 - i], h = Math.max(r * 2, Math.min(1, Math.pow(v, 0.6)) * (H - 12 * r)), x = W - (i + 1) * (bw + gap);
     g.fillStyle = paused ? col.m : col.a;
     g.globalAlpha = v > 0.98 ? 1 : 0.85;
-    g.beginPath(); g.roundRect ? g.roundRect(W - (i + 1) * (bw + gap), (H - h) / 2, bw, h, bw / 2) : g.rect(W - (i + 1) * (bw + gap), (H - h) / 2, bw, h); g.fill();
+    g.beginPath(); g.roundRect ? g.roundRect(x, (H - h) / 2, bw, h, bw / 2) : g.rect(x, (H - h) / 2, bw, h); g.fill();
   }
   g.globalAlpha = 1;
   requestAnimationFrame(frame);
@@ -424,7 +867,11 @@ requestAnimationFrame(frame);
 
 // ---------- boot ----------
 render(); ui(); mics();
-tx('readonly', s => s.getAll()).then(all => { if (all?.length) { items = all.sort((a, b) => b.at - a.at).concat(items.filter(x => !all.some(y => y.id === x.id))); render(); } });
+tx('readonly', s => s.getAll()).then(all => {
+  if (!all?.length) return;
+  items = all.sort((a, b) => b.at - a.at).concat(items.filter(x => !all.some(y => y.id === x.id)));
+  render();
+});
 if (!window.isSecureContext) toast('মাইক্রোফোনের জন্য HTTPS লিংক বা localhost দরকার।');
 }
 </script>

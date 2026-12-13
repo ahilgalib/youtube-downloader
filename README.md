@@ -40,11 +40,19 @@ Double-click **`share.bat`**. It installs everything it needs, starts the server
 
 ## Voice recorder
 
-`public/recorder.html` is a separate, self-contained voice recorder (open **http://localhost:3000/recorder.html**). It needs no server: it runs fully in the browser, so you can host it on any static host (GitHub Pages, Cloudflare Pages, Netlify). The microphone only works over `https://` or `localhost`.
+`public/recorder.html` is a separate, self-contained voice recorder and voice-over studio (open **http://localhost:3000/recorder.html**). It needs no server: everything, including the audio processing, runs in the browser, so you can host it on any static host (GitHub Pages, Cloudflare Pages, Netlify). The microphone only works over `https://` or `localhost`.
 
 - Record, pause, resume, cancel, with a live waveform and timer
+- **Studio voice**, applied automatically when you stop recording (or to any audio file you import):
+  - Noise removal: learns the background noise from the quiet moments and removes it, and quiets the gaps between words
+  - Voice clear: removes rumble and muddiness, adds presence and air, tames harsh "s" sounds
+  - Auto level: evens out loud and quiet parts, then gently compresses
+  - Pro loudness: −16 LUFS (the usual voice-over and podcast level) with a −1 dB peak limiter
+  - Trim the silence at the start and end
+  - Voice changer: normal, deep, thin, male, female, child, or custom pitch, formant (voice character) and bass
+- Every recording keeps both the studio version and the original, so you can compare them and re-process with other settings
 - Download as MP3, WAV or the original WebM/OGG/M4A, at 64 to 256 kbps
-- Pick the microphone, mono or stereo, noise suppression, echo cancellation, auto gain
+- Pick the microphone, mono or stereo, and the browser's own noise suppression, echo cancellation and auto gain (off by default, the studio does a better job)
 - Recordings are kept in the browser (IndexedDB) after a reload, with rename and delete (with undo)
 - Shortcuts: `Space` record/stop, `P` pause, `Esc` cancel
 
