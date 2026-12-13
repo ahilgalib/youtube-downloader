@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ভয়েস রেকর্ডার</title>
+<meta name="description" content="ব্রাউজারেই ভয়েস রেকর্ড করুন, শুনুন আর MP3, WAV বা WebM হিসেবে ডাউনলোড করুন। কিছুই আপলোড হয় না।">
+<meta name="theme-color" content="#ef4444">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect width='24' height='24' rx='6' fill='%23ef4444'/><rect x='9' y='5' width='6' height='10' rx='3' fill='white'/><path d='M7 11a5 5 0 0 0 10 0M12 16v3' stroke='white' stroke-width='2' fill='none' stroke-linecap='round'/></svg>">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#fafafa;--card:#fff;--fg:#111;--muted:#6b7280;--line:#e5e7eb;--soft:#f3f4f6;--accent:#ef4444;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#0b0b0c;--card:#141416;--fg:#f4f4f5;--muted:#9ca3af;--line:#26262a;--soft:#1c1c1f}}
+*{box-sizing:border-box;margin:0;min-width:0}
+body{font:15px/1.5 "Hind Siliguri",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--fg);display:flex;justify-content:center;padding:32px 16px 96px;overflow-x:clip}
+main{width:100%;max-width:520px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+h1{font-size:18px;font-weight:600;display:flex;align-items:center;gap:8px}
+h1 i{width:26px;height:26px;border-radius:7px;background:var(--accent);display:grid;place-items:center;color:#fff}
+#state{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:6px}
+#state.live{color:var(--accent)}
+#state.live::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent);animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+canvas{display:block;width:100%;height:112px;border-radius:10px;background:var(--soft)}
+.meta{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:12px 2px 0}
+#time{font:600 34px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+#info{color:var(--muted);font-size:13px;text-align:right}
+.ctrl{display:flex;justify-content:center;align-items:center;gap:28px;margin:14px 0 4px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;-webkit-tap-highlight-color:transparent}
+button:disabled{opacity:.3;cursor:default}
+.ghost{width:48px;height:48px;border-radius:50%;background:var(--soft);display:grid;place-items:center}
+#rec{width:74px;height:74px;border-radius:50%;border:3px solid var(--line);background:var(--card);display:grid;place-items:center}
+#rec span{width:32px;height:32px;border-radius:50%;background:var(--accent);transition:.2s}
+#rec.on span{width:26px;height:26px;border-radius:7px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+svg{display:block}
+details{margin-top:10px;border-top:1px solid var(--line);padding-top:10px}
+summary{cursor:pointer;color:var(--muted);font-size:14px;width:max-content;padding:2px 0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px;border:0;padding:0}
+label{display:grid;gap:3px;font-size:13px;color:var(--muted)}
+select,.name{font-size:16px;background:var(--soft);border:1px solid var(--line);border-radius:9px;padding:8px 10px;width:100%;color:var(--fg)}
+.tg{display:flex;flex-wrap:wrap;gap:6px 16px;grid-column:1/-1}
+.tg label{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--fg);min-height:32px;cursor:pointer}
+.tg input{width:18px;height:18px;accent-color:var(--accent)}
+fieldset:disabled{opacity:.5}
+h2{font-size:14px;font-weight:600;color:var(--muted);margin:22px 2px 8px;display:flex;justify-content:space-between}
+ul{list-style:none;padding:0;display:grid;gap:8px}
+li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}
+.top,.bot{display:flex;align-items:center;gap:8px}
+.top{margin-bottom:8px}
+.name{flex:1;padding:4px 8px;background:transparent;border-color:transparent;font-weight:500}
+.name:hover,.name:focus{border-color:var(--line);background:var(--soft)}
+.sub{font-size:13px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+audio{flex:1;height:40px;width:100%}
+.ib{height:40px;min-width:40px;padding:0 10px;border-radius:9px;background:var(--soft);display:flex;align-items:center;justify-content:center;gap:5px;font-size:13px;font-weight:600}
+.dl{background:var(--accent);color:#fff}
+.empty{text-align:center;color:var(--muted);font-size:14px;padding:22px 10px;border-style:dashed}
+kbd{font:12px ui-monospace,monospace;border:1px solid var(--line);border-radius:5px;padding:1px 5px;background:var(--soft)}
+.foot{color:var(--muted);font-size:13px;text-align:center;margin-top:18px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--fg);color:var(--bg);border-radius:10px;padding:10px 14px;font-size:14px;display:flex;gap:14px;align-items:center;max-width:calc(100% - 32px);box-shadow:0 8px 24px rgb(0 0 0/.2)}
+#toast[hidden]{display:none}
+#toast button{color:var(--accent);font-weight:600}
+@media(max-width:420px){.bot{flex-wrap:wrap}audio{flex-basis:100%}.ib{flex:1}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1><i><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="9" y="3" width="6" height="12" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></i>ভয়েস রেকর্ডার</h1>
+    <span id="state">প্রস্তুত</span>
+  </header>
+
+  <section class="card">
+    <canvas id="wave" aria-hidden="true"></canvas>
+    <div class="meta"><span id="time">00:00.0</span><span id="info">শুরু করতে <kbd>Space</kbd></span></div>
+    <div class="ctrl">
+      <button class="ghost" id="pause" disabled title="বিরতি (P)" aria-label="বিরতি"></button>
+      <button id="rec" title="রেকর্ড শুরু (Space)" aria-label="রেকর্ড শুরু"><span></span></button>
+      <button class="ghost" id="cancel" disabled title="বাতিল (Esc)" aria-label="রেকর্ডিং বাতিল"></button>
+    </div>
+    <details>
+      <summary>সেটিংস</summary>
+      <div class="grid">
+        <label>ডাউনলোড ফরম্যাট
+          <select id="fmt"><option value="mp3">MP3</option><option value="wav">WAV (লসলেস)</option><option value="orig" id="origOpt">আসল</option></select>
+        </label>
+        <label>কোয়ালিটি
+          <select id="kbps"><option value="64">64 kbps</option><option value="128">128 kbps</option><option value="192">192 kbps</option><option value="256">256 kbps</option></select>
+        </label>
+      </div>
+      <fieldset class="grid" id="cap">
+        <label>মাইক্রোফোন <select id="mic"><option value="">ডিফল্ট মাইক্রোফোন</option></select></label>
+        <label>চ্যানেল <select id="ch"><option value="1">মোনো</option><option value="2">স্টেরিও</option></select></label>
+        <div class="tg">
+          <label><input type="checkbox" id="ns">নয়েজ কমানো</label>
+          <label><input type="checkbox" id="ec">ইকো কমানো</label>
+          <label><input type="checkbox" id="agc">অটো ভলিউম</label>
+        </div>
+      </fieldset>
+    </details>
+  </section>
+
+  <h2>রেকর্ডিং <span id="count"></span></h2>
+  <ul id="list"></ul>
+  <p class="foot">সব রেকর্ডিং শুধু আপনার ব্রাউজারেই থাকে, কোথাও আপলোড হয় না। <kbd>Space</kbd> রেকর্ড/স্টপ · <kbd>P</kbd> বিরতি · <kbd>Esc</kbd> বাতিল</p>
+</main>
+<div id="toast" role="status" hidden></div>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const I = {
+  pause: '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>',
+  play: '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l12-7z"/></svg>',
+  del: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',
+  dl: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>'
+};
+
+// ---------- settings ----------
+const S = { fmt: 'mp3', kbps: '128', mic: '', ch: '1', ns: true, ec: true, agc: true };
+try { Object.assign(S, JSON.parse(localStorage.getItem('vr-settings')) || {}); } catch {}
+const saveS = () => { try { localStorage.setItem('vr-settings', JSON.stringify(S)); } catch {} };
+
+const MIME = ['audio/webm;codecs=opus', 'audio/ogg;codecs=opus', 'audio/mp4', 'audio/webm']
+  .find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || '';
+const extOf = m => m.includes('ogg') ? 'ogg' : m.includes('mp4') ? 'm4a' : 'webm';
+$('#origOpt').textContent = 'আসল (' + extOf(MIME).toUpperCase() + ')';
+
+for (const k of ['fmt', 'kbps', 'mic', 'ch']) $('#' + k).onchange = e => { S[k] = e.target.value; saveS(); if (k === 'fmt') labels(); };
+for (const k of ['ns', 'ec', 'agc']) { $('#' + k).checked = S[k]; $('#' + k).onchange = e => { S[k] = e.target.checked; saveS(); }; }
+for (const k of ['fmt', 'kbps', 'ch']) $('#' + k).value = S[k];
+
+// ---------- helpers ----------
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pad = n => String(n).padStart(2, '0');
+const fmtTime = (ms, tenth) => {
+  const s = Math.floor(ms / 1000), h = Math.floor(s / 3600);
+  return (h ? h + ':' : '') + pad(Math.floor(s / 60) % 60) + ':' + pad(s % 60) + (tenth ? '.' + Math.floor(ms / 100) % 10 : '');
+};
+const fmtSize = b => b < 1048576 ? Math.max(1, Math.round(b / 1024)) + ' KB' : (b / 1048576).toFixed(1) + ' MB';
+const defName = () => { const d = new Date(); return `voice-${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}_${pad(d.getHours())}-${pad(d.getMinutes())}-${pad(d.getSeconds())}`; };
+const safeName = s => s.replace(/[\\/:*?"<>|\x00-\x1f]+/g, '-').trim() || 'voice';
+
+let toastT;
+function toast(text, action) {
+  const t = $('#toast');
+  t.replaceChildren(Object.assign(document.createElement('span'), { textContent: text }));
+  if (action) t.append(Object.assign(document.createElement('button'), { textContent: 'ফিরিয়ে আনুন', onclick: () => { action(); t.hidden = true; } }));
+  t.hidden = false;
+  clearTimeout(toastT);
+  toastT = setTimeout(() => t.hidden = true, action ? 6000 : 4500);
+}
+
+// ---------- storage (IndexedDB, optional) ----------
+let dbP;
+const db = () => dbP ??= new Promise((ok, no) => {
+  const r = indexedDB.open('voice-recorder', 1);
+  r.onupgradeneeded = () => r.result.createObjectStore('rec', { keyPath: 'id' });
+  r.onsuccess = () => ok(r.result);
+  r.onerror = () => no(r.error);
+});
+async function tx(mode, fn) {
+  try {
+    const d = await db();
+    return await new Promise((ok, no) => {
+      const t = d.transaction('rec', mode), r = fn(t.objectStore('rec'));
+      t.oncomplete = () => ok(r.result);
+      t.onerror = () => no(t.error);
+    });
+  } catch (e) { console.warn('storage', e); }
+}
+const dbPut = it => tx('readwrite', s => s.put(it));
+const dbDel = id => tx('readwrite', s => s.delete(id));
+
+// ---------- recordings list ----------
+let items = [];
+const urls = new Map();
+const urlOf = it => { if (!urls.has(it.id)) urls.set(it.id, URL.createObjectURL(it.blob)); return urls.get(it.id); };
+const fmtLabel = () => S.fmt === 'orig' ? extOf(MIME).toUpperCase() : S.fmt.toUpperCase();
+const list = $('#list');
+
+function render() {
+  $('#count').textContent = items.length ? items.length + 'টি' : '';
+  list.innerHTML = items.length ? items.map(it => `<li data-id="${esc(it.id)}">
+    <div class="top"><input class="name" aria-label="নাম" value="${esc(it.name)}" spellcheck="false"><span class="sub">${fmtTime(it.dur)} · ${fmtSize(it.blob.size)}</span></div>
+    <div class="bot"><audio controls preload="metadata" src="${urlOf(it)}"></audio>
+      <button class="ib dl" title="ডাউনলোড">${I.dl}<b>${fmtLabel()}</b></button>
+      <button class="ib rm" title="মুছুন" aria-label="মুছুন">${I.del}</button></div></li>`).join('')
+    : '<li class="empty">এখনও কোনো রেকর্ডিং নেই। লাল বোতাম চাপুন।</li>';
+}
+function labels() { for (const b of list.querySelectorAll('.dl b')) b.textContent = fmtLabel(); }
+const itemOf = el => items.find(x => x.id === el.closest('li')?.dataset.id);
+
+list.addEventListener('click', e => {
+  const it = itemOf(e.target); if (!it) return;
+  if (e.target.closest('.dl')) download(it, e.target.closest('.dl'));
+  if (e.target.closest('.rm')) remove(it);
+});
+list.addEventListener('change', e => {
+  const it = itemOf(e.target);
+  if (it && e.target.matches('.name')) { it.name = e.target.value.trim() || it.name; e.target.value = it.name; dbPut(it); }
+});
+list.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('.name')) e.target.blur(); });
+// WebM from MediaRecorder has no duration: force the player to find it so seeking works
+list.addEventListener('loadedmetadata', e => {
+  const a = e.target;
+  if (a.duration === Infinity) { a.currentTime = 1e101; a.addEventListener('timeupdate', () => { a.currentTime = 0; }, { once: true }); }
+}, true);
+list.addEventListener('play', e => { for (const a of list.querySelectorAll('audio')) if (a !== e.target) a.pause(); }, true);
+
+function remove(it) {
+  const i = items.indexOf(it);
+  items.splice(i, 1); render(); dbDel(it.id);
+  toast('মুছে ফেলা হয়েছে', () => { items.splice(i, 0, it); dbPut(it); render(); });
+}
+
+// ---------- export ----------
+async function decode(blob) {
+  const ac = new (window.AudioContext || window.webkitAudioContext)();
+  try { return await ac.decodeAudioData(await blob.arrayBuffer()); } finally { ac.close(); }
+}
+const toI16 = f => { const o = new Int16Array(f.length); for (let i = 0; i < f.length; i++) { const s = Math.max(-1, Math.min(1, f[i])); o[i] = s < 0 ? s * 0x8000 : s * 0x7fff; } return o; };
+
+function toWav(b) {
+  const ch = Math.min(2, b.numberOfChannels), n = b.length, sr = b.sampleRate, size = n * ch * 2;
+  const v = new DataView(new ArrayBuffer(44 + size));
+  const w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+  w(0, 'RIFF'); v.setUint32(4, 36 + size, true); w(8, 'WAVE'); w(12, 'fmt ');
+  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, ch, true); v.setUint32(24, sr, true);
+  v.setUint32(28, sr * ch * 2, true); v.setUint16(32, ch * 2, true); v.setUint16(34, 16, true);
+  w(36, 'data'); v.setUint32(40, size, true);
+  const d = Array.from({ length: ch }, (_, c) => toI16(b.getChannelData(c)));
+  for (let i = 0, o = 44; i < n; i++) for (let c = 0; c < ch; c++, o += 2) v.setInt16(o, d[c][i], true);
+  return new Blob([v], { type: 'audio/wav' });
+}
+
+let lameP;
+const loadLame = () => lameP ??= new Promise((ok, no) => {
+  const s = document.createElement('script');
+  s.src = 'https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.1/lame.min.js';
+  s.integrity = 'sha512-xT0S/xXvkrfkRXGBPlzZPCAncnMK5c1N7slRkToUbv8Z901aUEuKO84tLy8dWU+3ew4InFEN7TebPaVMy2npZw==';
+  s.crossOrigin = 'anonymous';
+  s.onload = ok;
+  s.onerror = () => { lameP = null; s.remove(); no(new Error('MP3 এনকোডার লোড হয়নি (ইন্টারনেট দরকার)')); };
+  document.head.append(s);
+});
+
+function toMp3(b, kbps) {
+  const ch = Math.min(2, b.numberOfChannels), enc = new lamejs.Mp3Encoder(ch, b.sampleRate, kbps);
+  const L = toI16(b.getChannelData(0)), R = ch > 1 ? toI16(b.getChannelData(1)) : null, out = [];
+  for (let i = 0; i < L.length; i += 1152) {
+    const m = R ? enc.encodeBuffer(L.subarray(i, i + 1152), R.subarray(i, i + 1152)) : enc.encodeBuffer(L.subarray(i, i + 1152));
+    if (m.length) out.push(new Uint8Array(m));
+  }
+  const f = enc.flush(); if (f.length) out.push(new Uint8Array(f));
+  return new Blob(out, { type: 'audio/mpeg' });
+}
+
+async function download(it, btn) {
+  let blob = it.blob, ext = extOf(it.mime);
+  if (S.fmt !== 'orig') {
+    const lbl = btn.querySelector('b'), was = lbl.textContent;
+    btn.disabled = true; lbl.textContent = '…';
+    try {
+      if (S.fmt === 'mp3') await loadLame();
+      await new Promise(r => setTimeout(r, 30));
+      const buf = await decode(it.blob);
+      if (S.fmt === 'wav') { blob = toWav(buf); ext = 'wav'; } else { blob = toMp3(buf, +S.kbps); ext = 'mp3'; }
+    } catch (err) {
+      toast((err.message || 'রূপান্তর করা যায়নি') + '। আসল ফাইল ডাউনলোড হচ্ছে।');
+    } finally { btn.disabled = false; lbl.textContent = was; }
+  }
+  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: safeName(it.name) + '.' + ext });
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 20000);
+}
+
+// ---------- recorder ----------
+let stream, rec, actx, an, chunks = [], bytes = 0, t0 = 0, acc = 0, discard = false, wake, startedAt;
+const elapsed = () => acc + (rec?.state === 'recording' ? performance.now() - t0 : 0);
+
+const pauseBtn = $('#pause'), recBtn = $('#rec'), cancelBtn = $('#cancel');
+pauseBtn.innerHTML = I.pause; cancelBtn.innerHTML = I.del;
+
+function ui() {
+  const on = !!rec, paused = rec?.state === 'paused';
+  recBtn.classList.toggle('on', on);
+  recBtn.setAttribute('aria-label', on ? 'থামান ও সেভ করুন' : 'রেকর্ড শুরু');
+  recBtn.title = on ? 'থামান ও সেভ (Space)' : 'রেকর্ড শুরু (Space)';
+  pauseBtn.disabled = cancelBtn.disabled = !on;
+  pauseBtn.innerHTML = paused ? I.play : I.pause;
+  pauseBtn.setAttribute('aria-label', paused ? 'আবার চালু' : 'বিরতি');
+  pauseBtn.title = paused ? 'আবার চালু (P)' : 'বিরতি (P)';
+  $('#cap').disabled = on;
+  const st = $('#state');
+  st.textContent = !on ? 'প্রস্তুত' : paused ? 'বিরতি' : 'রেকর্ড হচ্ছে';
+  st.className = on && !paused ? 'live' : '';
+  if (!on) $('#info').innerHTML = 'শুরু করতে <kbd>Space</kbd>';
+}
+
+async function getMic() {
+  const c = { channelCount: +S.ch, echoCancellation: S.ec, noiseSuppression: S.ns, autoGainControl: S.agc };
+  try { return await navigator.mediaDevices.getUserMedia({ audio: S.mic ? { ...c, deviceId: { exact: S.mic } } : c }); }
+  catch (e) { if (S.mic && e.name === 'OverconstrainedError') { S.mic = ''; saveS(); return navigator.mediaDevices.getUserMedia({ audio: c }); } throw e; }
+}
+
+async function start() {
+  if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia || !window.MediaRecorder)
+    return toast('মাইক্রোফোন চালু হচ্ছে না। HTTPS লিংকে Chrome, Edge, Firefox বা Safari দিয়ে খুলুন।');
+  recBtn.disabled = true;
+  try { stream = await getMic(); }
+  catch (e) {
+    recBtn.disabled = false;
+    return toast(e.name === 'NotAllowedError' ? 'মাইক্রোফোনের অনুমতি দেওয়া হয়নি। ঠিকানার পাশের তালা আইকন থেকে অনুমতি দিন।'
+      : e.name === 'NotFoundError' ? 'কোনো মাইক্রোফোন পাওয়া যায়নি।' : 'মাইক্রোফোন চালু করা যায়নি: ' + e.message);
+  }
+  recBtn.disabled = false;
+  mics();
+  try {
+    actx = new (window.AudioContext || window.webkitAudioContext)();
+    an = actx.createAnalyser(); an.fftSize = 2048;
+    actx.createMediaStreamSource(stream).connect(an);
+  } catch { an = null; }
+  chunks = []; bytes = 0; acc = 0; discard = false; hist = [];
+  rec = new MediaRecorder(stream, { mimeType: MIME || undefined, audioBitsPerSecond: +S.kbps * 1000 });
+  rec.ondataavailable = e => { if (e.data.size) { chunks.push(e.data); bytes += e.data.size; } };
+  rec.onstop = finish;
+  rec.start(250);
+  t0 = performance.now(); startedAt = Date.now();
+  try { wake = await navigator.wakeLock?.request('screen'); } catch {}
+  ui();
+}
+
+function stop(drop) {
+  if (!rec || rec.state === 'inactive') return;
+  discard = !!drop;
+  acc = elapsed();
+  rec.stop();
+}
+
+function finish() {
+  const r = rec, dur = acc;
+  stream?.getTracks().forEach(t => t.stop());
+  actx?.close().catch(() => {});
+  wake?.release?.().catch(() => {});
+  rec = stream = actx = an = wake = null;
+  hist = [];
+  if (discard || !chunks.length) { $('#time').textContent = '00:00.0'; ui(); if (discard) toast('রেকর্ডিং বাতিল করা হয়েছে'); return; }
+  const type = r.mimeType || MIME || 'audio/webm';
+  const it = { id: String(startedAt), name: defName(), blob: new Blob(chunks, { type }), mime: type, dur, at: startedAt };
+  chunks = [];
+  items.unshift(it); render(); dbPut(it);
+  ui();
+  toast('সেভ হয়েছে · ' + fmtTime(dur));
+}
+
+function togglePause() {
+  if (!rec) return;
+  if (rec.state === 'recording') { acc = elapsed(); rec.pause(); }
+  else if (rec.state === 'paused') { t0 = performance.now(); rec.resume(); }
+  ui();
+}
+
+recBtn.onclick = () => rec ? stop() : start();
+pauseBtn.onclick = togglePause;
+cancelBtn.onclick = () => stop(true);
+
+addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('input,select,textarea,button,audio,summary')) return;
+  if (e.code === 'Space') { e.preventDefault(); rec ? stop() : start(); }
+  else if (e.key === 'p' || e.key === 'P') togglePause();
+  else if (e.key === 'Escape' && rec) stop(true);
+});
+addEventListener('beforeunload', e => { if (rec) { e.preventDefault(); e.returnValue = ''; } });
+
+async function mics() {
+  try {
+    const d = (await navigator.mediaDevices.enumerateDevices()).filter(x => x.kind === 'audioinput' && x.deviceId && x.deviceId !== 'default');
+    const sel = $('#mic');
+    sel.innerHTML = '<option value="">ডিফল্ট মাইক্রোফোন</option>' + d.map((x, i) => `<option value="${esc(x.deviceId)}">${esc(x.label || 'মাইক্রোফোন ' + (i + 1))}</option>`).join('');
+    sel.value = S.mic; if (sel.value !== S.mic) sel.value = '';
+  } catch {}
+}
+navigator.mediaDevices?.addEventListener?.('devicechange', mics);
+
+// ---------- waveform ----------
+const cv = $('#wave'), g = cv.getContext('2d');
+let hist = [], peak = 0, lastPush = 0, col = {};
+const readCols = () => { const cs = getComputedStyle(document.documentElement); col = { a: cs.getPropertyValue('--accent').trim(), m: cs.getPropertyValue('--muted').trim(), l: cs.getPropertyValue('--line').trim() }; };
+readCols();
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', readCols);
+const fit = () => { const r = devicePixelRatio || 1; cv.width = cv.clientWidth * r; cv.height = cv.clientHeight * r; };
+const ro = new ResizeObserver(fit); ro.observe(cv);
+const buf = new Float32Array(2048);
+
+function frame(now) {
+  const W = cv.width, H = cv.height, r = devicePixelRatio || 1, bw = 3 * r, gap = 2 * r, max = Math.ceil(W / (bw + gap));
+  if (an && rec?.state === 'recording') {
+    an.getFloatTimeDomainData(buf);
+    for (const v of buf) peak = Math.max(peak, Math.abs(v));
+    if (now - lastPush > 45) { hist.push(peak); peak = 0; lastPush = now; if (hist.length > max) hist.splice(0, hist.length - max); }
+  }
+  if (rec) {
+    $('#time').textContent = fmtTime(elapsed(), true);
+    $('#info').textContent = fmtSize(bytes) + ' · ' + extOf(MIME).toUpperCase();
+  }
+  g.clearRect(0, 0, W, H);
+  g.fillStyle = col.l; g.fillRect(0, H / 2 - r / 2, W, r);
+  const paused = rec?.state === 'paused';
+  for (let i = 0; i < hist.length; i++) {
+    const v = hist[hist.length - 1 - i], h = Math.max(r * 2, Math.min(1, Math.pow(v, 0.6)) * (H - 12 * r));
+    g.fillStyle = paused ? col.m : col.a;
+    g.globalAlpha = v > 0.98 ? 1 : 0.85;
+    g.beginPath(); g.roundRect ? g.roundRect(W - (i + 1) * (bw + gap), (H - h) / 2, bw, h, bw / 2) : g.rect(W - (i + 1) * (bw + gap), (H - h) / 2, bw, h); g.fill();
+  }
+  g.globalAlpha = 1;
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+// ---------- boot ----------
+render(); ui(); mics();
+tx('readonly', s => s.getAll()).then(all => { if (all?.length) { items = all.sort((a, b) => b.at - a.at).concat(items.filter(x => !all.some(y => y.id === x.id))); render(); } });
+if (!window.isSecureContext) toast('মাইক্রোফোনের জন্য HTTPS লিংক বা localhost দরকার।');
+}
+</script>
+</body>
+</html>

@@ -38,6 +38,16 @@ On Windows you can also just double-click **`start.bat`**.
 
 Double-click **`share.bat`**. It installs everything it needs, starts the server and prints a public `https://xxxx.trycloudflare.com` link that works from any phone or computer. The link works only while that window is open and your PC is on, and you get a new link each time you run it.
 
+## Voice recorder
+
+`public/recorder.html` is a separate, self-contained voice recorder (open **http://localhost:3000/recorder.html**). It needs no server: it runs fully in the browser, so you can host it on any static host (GitHub Pages, Cloudflare Pages, Netlify). The microphone only works over `https://` or `localhost`.
+
+- Record, pause, resume, cancel, with a live waveform and timer
+- Download as MP3, WAV or the original WebM/OGG/M4A, at 64 to 256 kbps
+- Pick the microphone, mono or stereo, noise suppression, echo cancellation, auto gain
+- Recordings are kept in the browser (IndexedDB) after a reload, with rename and delete (with undo)
+- Shortcuts: `Space` record/stop, `P` pause, `Esc` cancel
+
 ## Notes
 
 - This needs a server, because browsers can't download from YouTube directly. It won't run on GitHub Pages. To host it, you can use any Node host that allows binaries (a VPS, Render, Railway, Fly.io).
