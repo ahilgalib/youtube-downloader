@@ -38,22 +38,27 @@ On Windows you can also just double-click **`start.bat`**.
 
 Double-click **`share.bat`**. It installs everything it needs, starts the server and prints a public `https://xxxx.trycloudflare.com` link that works from any phone or computer. The link works only while that window is open and your PC is on, and you get a new link each time you run it.
 
-## Voice recorder
+## Voice studio
 
-`public/recorder.html` is a separate, self-contained voice recorder and voice-over studio (open **http://localhost:3000/recorder.html**). It needs no server: everything, including the audio processing, runs in the browser, so you can host it on any static host (GitHub Pages, Cloudflare Pages, Netlify). The microphone only works over `https://` or `localhost`.
+`public/recorder.html` is a separate, self-contained voice-over studio (open **http://localhost:3000/recorder.html**). It needs no server: recording and all the audio processing run in the browser, nothing is uploaded, so you can host it on any static host (GitHub Pages, Cloudflare Pages, Netlify). The microphone only works over `https://` or `localhost`.
 
-- Record, pause, resume, cancel, with a live waveform and timer
-- **Studio voice**, applied automatically when you stop recording (or to any audio file you import):
-  - Noise removal: learns the background noise from the quiet moments and removes it, and quiets the gaps between words
-  - Voice clear: removes rumble and muddiness, adds presence and air, tames harsh "s" sounds
-  - Auto level: evens out loud and quiet parts, then gently compresses
-  - Pro loudness: −16 LUFS (the usual voice-over and podcast level) with a −1 dB peak limiter
-  - Trim the silence at the start and end
-  - Voice changer: normal, deep, thin, male, female, child, or custom pitch, formant (voice character) and bass
-- Every recording keeps both the studio version and the original, so you can compare them and re-process with other settings
-- Download as MP3, WAV or the original WebM/OGG/M4A, at 64 to 256 kbps
-- Pick the microphone, mono or stereo, and the browser's own noise suppression, echo cancellation and auto gain (off by default, the studio does a better job)
-- Recordings are kept in the browser (IndexedDB) after a reload, with rename and delete (with undo)
+- **Record**: pause, resume, cancel, live waveform, optional 3 or 5 second count-in
+- **Script / teleprompter**: paste your script and it scrolls by itself while you record (speed and text size adjustable)
+- **Mic test**: measures your room noise, speech level and the gap between them, warns about clipping, and gives tips
+- **Monitor**: hear yourself through headphones with the studio EQ and compression while you record
+- **Sound presets**, applied automatically when you stop recording (or to any audio file you import):
+  - RJ / radio: warm bass, dense compression, bright and close, −14 LUFS
+  - Podcast (−16 LUFS), YouTube (−14), narration (deep and calm, −16), advert (punchy, −14), natural (clean only)
+  - Audiobook: meets the ACX/Audible rules (−18 to −23 dB RMS, peaks under −3 dB, noise floor under −60 dB, room tone at the start and end); each take shows ACX ✓/✗
+  - Or pick a loudness target yourself: −14, −16, −19, −23 LUFS (EBU R128 broadcast) or ACX
+- **Cleanup**: noise removal (learns the background from quiet moments), mouth-click removal, breath reduction, voice clear (EQ and de-esser), auto level and compression, long-pause shortening, silence trim
+- **Voice changer**: normal, deep, thin, male, female, child, or custom pitch, formant (voice character), bass, presence, warmth and compression
+- **Effects**: room, hall, echo, phone/radio
+- **Music and jingles**: built-in royalty-free beds (calm, upbeat, news) that duck automatically under your voice, intro and outro jingles (whoosh, chime, stinger), or your own music and jingle files
+- **Editor**: zoomable waveform, select, play, cut, keep only the selection, undo; edits are non-destructive and are applied before processing
+- Every take keeps both the studio version and the original, with its loudness and peak shown, and can be re-processed with other settings ("process all" does every take)
+- Download as MP3 (128 to 320 kbps), WAV or the original WebM/OGG/M4A, or every take at once as a ZIP
+- Takes and settings are kept in the browser (IndexedDB) after a reload, with rename and delete (with undo)
 - Shortcuts: `Space` record/stop, `P` pause, `Esc` cancel
 
 ## Notes
